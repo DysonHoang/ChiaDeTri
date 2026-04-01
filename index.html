@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chia Để Trị — Bài Giảng Thuật Toán</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0e0c;
+    --paper: #f5f0e8;
+    --accent: #c0392b;
+    --accent2: #2980b9;
+    --gold: #d4a017;
+    --muted: #7a7060;
+    --code-bg: #1a1a2e;
+    --code-text: #e0f0ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Source Serif 4', serif;
+    font-size: 18px;
+    line-height: 1.8;
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 6rem 8vw;
+    position: relative;
+    overflow: hidden;
+    background: var(--ink);
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 40px,
+        rgba(255,255,255,0.03) 40px,
+        rgba(255,255,255,0.03) 41px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 40px,
+        rgba(255,255,255,0.03) 40px,
+        rgba(255,255,255,0.03) 41px
+      );
+  }
+
+  .hero-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--accent);
+    font-size: 0.85rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.2s forwards;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(4rem, 10vw, 9rem);
+    font-weight: 900;
+    color: var(--paper);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  .hero h1 span {
+    color: var(--accent);
+    display: block;
+  }
+
+  .hero-sub {
+    font-family: 'Source Serif 4', serif;
+    font-style: italic;
+    color: rgba(245,240,232,0.6);
+    font-size: 1.2rem;
+    margin-top: 2rem;
+    max-width: 500px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 8vw;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: rgba(245,240,232,0.4);
+    letter-spacing: 0.1em;
+    opacity: 0;
+    animation: fadeUp 0.8s 1s forwards;
+  }
+
+  .scroll-hint::after {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 40px;
+    background: rgba(245,240,232,0.3);
+    margin: 0.5rem auto 0;
+  }
+
+  /* MAIN CONTENT */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 6vw;
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 6rem 0;
+    border-bottom: 1px solid rgba(15,14,12,0.12);
+  }
+
+  .section-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 2rem;
+    letter-spacing: -0.02em;
+  }
+
+  h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 2.5rem 0 1rem;
+    color: var(--accent);
+  }
+
+  p {
+    margin-bottom: 1.3rem;
+    color: #2a2520;
+  }
+
+  strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* PULLQUOTE */
+  .pullquote {
+    border-left: 4px solid var(--accent);
+    margin: 3rem 0;
+    padding: 1.5rem 2rem;
+    background: rgba(192,57,43,0.05);
+  }
+
+  .pullquote p {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.35rem;
+    line-height: 1.6;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  /* THREE STEPS */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin: 3rem 0;
+    background: var(--ink);
+  }
+
+  .step {
+    background: var(--paper);
+    padding: 2.5rem 2rem;
+    position: relative;
+    transition: background 0.3s;
+  }
+
+  .step:hover {
+    background: #ede8df;
+  }
+
+  .step-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    font-weight: 900;
+    color: rgba(15,14,12,0.07);
+    position: absolute;
+    top: 1rem;
+    right: 1.5rem;
+    line-height: 1;
+  }
+
+  .step-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .step h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+
+  .step p {
+    font-size: 0.95rem;
+    margin: 0;
+    color: var(--muted);
+  }
+
+  /* DIAGRAM */
+  .diagram-wrap {
+    background: var(--code-bg);
+    border-radius: 2px;
+    padding: 3rem 2rem;
+    margin: 3rem 0;
+    overflow-x: auto;
+  }
+
+  .tree {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--code-text);
+    font-size: 0.85rem;
+    line-height: 2;
+    text-align: center;
+  }
+
+  .tree .node {
+    display: inline-block;
+    padding: 0.3em 0.8em;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 3px;
+    margin: 0.2em;
+    transition: background 0.2s;
+    cursor: default;
+  }
+
+  .tree .node:hover { background: rgba(192,57,43,0.3); }
+  .tree .node.root { background: rgba(192,57,43,0.4); border-color: var(--accent); }
+  .tree .node.mid  { background: rgba(41,128,185,0.3); border-color: var(--accent2); }
+  .tree .node.leaf { background: rgba(212,160,23,0.25); border-color: var(--gold); color: var(--gold); }
+
+  .tree-row { display: block; margin: 0.4rem 0; }
+  .tree-label {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.1em;
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: var(--code-bg);
+    border-radius: 2px;
+    padding: 2rem 2.5rem;
+    margin: 2rem 0;
+    overflow-x: auto;
+  }
+
+  .code-block pre {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.88rem;
+    color: var(--code-text);
+    line-height: 1.9;
+    white-space: pre;
+  }
+
+  .kw  { color: #ff79c6; }
+  .fn  { color: #8be9fd; }
+  .cm  { color: #6272a4; font-style: italic; }
+  .str { color: #f1fa8c; }
+  .num { color: #bd93f9; }
+
+  /* COMPLEXITY TABLE */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 2.5rem 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 1rem 1.5rem;
+    text-align: left;
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  td {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid rgba(15,14,12,0.1);
+    color: var(--muted);
+  }
+
+  tr:nth-child(even) td { background: rgba(15,14,12,0.03); }
+  tr:hover td { background: rgba(192,57,43,0.05); color: var(--ink); }
+
+  td:first-child {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.15em 0.6em;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    border-radius: 2px;
+  }
+  .badge.good  { background: rgba(39,174,96,0.15);  color: #27ae60; }
+  .badge.mid   { background: rgba(41,128,185,0.15); color: var(--accent2); }
+  .badge.slow  { background: rgba(192,57,43,0.15);  color: var(--accent); }
+
+  /* EXAMPLES GRID */
+  .examples-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin: 2.5rem 0;
+  }
+
+  .example-card {
+    border: 1px solid rgba(15,14,12,0.15);
+    padding: 2rem;
+    position: relative;
+    transition: box-shadow 0.3s, transform 0.3s;
+  }
+
+  .example-card:hover {
+    box-shadow: 6px 6px 0 var(--ink);
+    transform: translate(-3px, -3px);
+  }
+
+  .example-card .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 0.75rem;
+  }
+
+  .example-card h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .example-card p {
+    font-size: 0.92rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 4rem 6vw;
+    text-align: center;
+    background: var(--ink);
+    color: rgba(245,240,232,0.5);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 700px) {
+    .steps { grid-template-columns: 1fr; }
+    .examples-grid { grid-template-columns: 1fr; }
+    .hero { padding: 5rem 6vw; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Thuật toán &amp; Cấu trúc dữ liệu</div>
+  <h1>Chia<span>Để Trị</span></h1>
+  <p class="hero-sub">Divide and Conquer — Một trong những chiến lược thiết kế thuật toán mạnh mẽ nhất trong khoa học máy tính.</p>
+  <div class="scroll-hint">Cuộn xuống để học</div>
+</div>
+
+<!-- KHÁI NIỆM -->
+<div class="container">
+  <section class="reveal">
+    <div class="section-num">01 — Khái Niệm</div>
+    <h2>Chia để trị là gì?</h2>
+
+    <p>
+      <strong>Chia để trị (Divide and Conquer)</strong> là một kỹ thuật thiết kế thuật toán theo hướng
+      <em>đệ quy</em>: ta chia bài toán lớn thành các bài toán con nhỏ hơn, giải từng bài toán con,
+      rồi tổng hợp kết quả lại để có đáp án cho bài toán ban đầu.
+    </p>
+
+    <p>
+      Triết lý này không chỉ tồn tại trong lập trình — nó xuất hiện trong chiến lược quân sự,
+      quản lý tổ chức, và cả trong cách não người giải quyết vấn đề phức tạp.
+    </p>
+
+    <div class="pullquote">
+      <p>"Nếu không thể giải một bài toán, hãy chia nó thành hai — bài toán nhỏ hơn luôn dễ giải hơn."</p>
+    </div>
+
+    <!-- Ba bước -->
+    <div class="steps reveal">
+      <div class="step">
+        <span class="step-num">1</span>
+        <div class="step-icon">✂️</div>
+        <h4>Chia (Divide)</h4>
+        <p>Chia bài toán gốc thành hai hoặc nhiều bài toán con cùng loại, kích thước nhỏ hơn.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">2</span>
+        <div class="step-icon">⚙️</div>
+        <h4>Trị (Conquer)</h4>
+        <p>Giải đệ quy từng bài toán con. Khi bài toán đủ nhỏ (base case), giải trực tiếp.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">3</span>
+        <div class="step-icon">🔗</div>
+        <h4>Hợp (Combine)</h4>
+        <p>Ghép kết quả các bài toán con lại để tạo ra lời giải cho bài toán ban đầu.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CẤU TRÚC -->
+  <section class="reveal">
+    <div class="section-num">02 — Cấu Trúc Đệ Quy</div>
+    <h2>Cây đệ quy của bài toán</h2>
+
+    <p>
+      Mỗi lần áp dụng chia để trị, bài toán được chia đôi (hoặc nhiều hơn). Ta có thể
+      hình dung quá trình này như một <strong>cây nhị phân</strong>:
+      gốc là bài toán gốc, các nút là bài toán con, lá là các trường hợp cơ sở.
+    </p>
+
+    <div class="diagram-wrap">
+      <div class="tree">
+        <span class="tree-label">Bài toán gốc</span>
+        <span class="tree-row"><span class="node root">f(n)</span></span>
+
+        <span class="tree-label" style="margin-top:1.2rem">Chia đôi</span>
+        <span class="tree-row">
+          <span class="node mid">f(n/2)</span>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          <span class="node mid">f(n/2)</span>
+        </span>
+
+        <span class="tree-label" style="margin-top:1.2rem">Chia tiếp</span>
+        <span class="tree-row">
+          <span class="node">f(n/4)</span>
+          <span class="node">f(n/4)</span>
+          &nbsp;&nbsp;&nbsp;&nbsp;
+          <span class="node">f(n/4)</span>
+          <span class="node">f(n/4)</span>
+        </span>
+
+        <span class="tree-label" style="margin-top:1.2rem">Base case (lá)</span>
+        <span class="tree-row">
+          <span class="node leaf">1</span>
+          <span class="node leaf">1</span>
+          <span class="node leaf">1</span>
+          <span class="node leaf">1</span>
+          <span class="node leaf">1</span>
+          <span class="node leaf">1</span>
+          <span class="node leaf">1</span>
+          <span class="node leaf">1</span>
+        </span>
+      </div>
+    </div>
+
+    <p>
+      Tổng công việc ở mỗi tầng của cây là bằng nhau (hoặc thay đổi theo quy luật),
+      và chiều cao cây là <strong>log₂(n)</strong>. Đây chính là lý do nhiều thuật toán
+      chia để trị đạt độ phức tạp <em>O(n log n)</em>.
+    </p>
+  </section>
+
+  <!-- MergeSort -->
+  <section class="reveal">
+    <div class="section-num">03 — Ví Dụ Điển Hình</div>
+    <h2>Merge Sort — Sắp xếp trộn</h2>
+
+    <p>
+      <strong>Merge Sort</strong> là ví dụ kinh điển nhất của chia để trị. Cho mảng
+      <code>[38, 27, 43, 3, 9, 82, 10]</code>:
+    </p>
+
+    <h3>Bước 1 — Chia</h3>
+    <p>Chia mảng thành hai nửa, tiếp tục chia cho đến khi mỗi mảng chỉ còn 1 phần tử (đã "sắp xếp").</p>
+
+    <h3>Bước 2 — Trị (Base case)</h3>
+    <p>Mảng 1 phần tử luôn được coi là đã sắp xếp.</p>
+
+    <h3>Bước 3 — Hợp (Merge)</h3>
+    <p>Trộn hai mảng đã sắp xếp lại với nhau theo thứ tự tăng dần.</p>
+
+    <div class="code-block">
+<pre><span class="cm"># Merge Sort trong Python</span>
+
+<span class="kw">def</span> <span class="fn">merge_sort</span>(arr):
+    <span class="cm"># Base case: mảng có 0 hoặc 1 phần tử</span>
+    <span class="kw">if</span> len(arr) &lt;= <span class="num">1</span>:
+        <span class="kw">return</span> arr
+
+    <span class="cm"># CHIA: tìm điểm giữa</span>
+    mid = len(arr) // <span class="num">2</span>
+    left  = arr[:mid]
+    right = arr[mid:]
+
+    <span class="cm"># TRỊ: đệ quy sắp xếp từng nửa</span>
+    left  = <span class="fn">merge_sort</span>(left)
+    right = <span class="fn">merge_sort</span>(right)
+
+    <span class="cm"># HỢP: trộn hai nửa đã sắp xếp</span>
+    <span class="kw">return</span> <span class="fn">merge</span>(left, right)
+
+
+<span class="kw">def</span> <span class="fn">merge</span>(left, right):
+    result = []
+    i = j = <span class="num">0</span>
+
+    <span class="kw">while</span> i &lt; len(left) <span class="kw">and</span> j &lt; len(right):
+        <span class="kw">if</span> left[i] &lt;= right[j]:
+            result.append(left[i]);  i += <span class="num">1</span>
+        <span class="kw">else</span>:
+            result.append(right[j]); j += <span class="num">1</span>
+
+    <span class="cm"># Thêm phần còn lại</span>
+    result += left[i:]
+    result += right[j:]
+    <span class="kw">return</span> result
+
+
+<span class="cm"># Thử nghiệm</span>
+arr = [<span class="num">38</span>, <span class="num">27</span>, <span class="num">43</span>, <span class="num">3</span>, <span class="num">9</span>, <span class="num">82</span>, <span class="num">10</span>]
+<span class="fn">print</span>(<span class="fn">merge_sort</span>(arr))
+<span class="cm"># Kết quả: [3, 9, 10, 27, 38, 43, 82]</span></pre>
+    </div>
+
+    <p>
+      Độ phức tạp: việc chia mất <em>O(log n)</em> tầng, mỗi tầng merge mất <em>O(n)</em>
+      → Tổng: <strong>O(n log n)</strong>. Đây là tối ưu cho bài toán sắp xếp dựa trên so sánh.
+    </p>
+  </section>
+
+  <!-- CÁC ỨNG DỤNG -->
+  <section class="reveal">
+    <div class="section-num">04 — Ứng Dụng</div>
+    <h2>Các thuật toán tiêu biểu</h2>
+
+    <div class="examples-grid">
+      <div class="example-card">
+        <div class="tag">Sắp xếp</div>
+        <h4>Quick Sort</h4>
+        <p>Chọn pivot, chia mảng thành phần nhỏ hơn và lớn hơn pivot, đệ quy sắp xếp.</p>
+      </div>
+      <div class="example-card">
+        <div class="tag">Tìm kiếm</div>
+        <h4>Binary Search</h4>
+        <p>Chia đôi không gian tìm kiếm mỗi bước, loại bỏ nửa không chứa kết quả.</p>
+      </div>
+      <div class="example-card">
+        <div class="tag">Toán học</div>
+        <h4>Strassen Matrix</h4>
+        <p>Nhân hai ma trận n×n trong O(n^2.81) thay vì O(n³) nhờ chia để trị.</p>
+      </div>
+      <div class="example-card">
+        <div class="tag">Hình học</div>
+        <h4>Closest Pair</h4>
+        <p>Tìm cặp điểm gần nhất trong mặt phẳng trong O(n log n) thay vì O(n²).</p>
+      </div>
+      <div class="example-card">
+        <div class="tag">Đồ thị</div>
+        <h4>FFT (Fast Fourier)</h4>
+        <p>Tính nhanh biến đổi Fourier rời rạc nhờ chia bài toán kích thước n thành 2 bài toán n/2.</p>
+      </div>
+      <div class="example-card">
+        <div class="tag">Chuỗi</div>
+        <h4>Karatsuba Multiplication</h4>
+        <p>Nhân hai số n chữ số trong O(n^1.585) — nhanh hơn phép nhân trường phổ thông O(n²).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ĐỘ PHỨC TẠP -->
+  <section class="reveal">
+    <div class="section-num">05 — Phân Tích</div>
+    <h2>So sánh độ phức tạp</h2>
+
+    <p>
+      Định lý <strong>Master Theorem</strong> cho phép tính nhanh độ phức tạp của
+      thuật toán chia để trị dạng: <em>T(n) = aT(n/b) + f(n)</em>
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Thuật toán</th>
+            <th>Thời gian</th>
+            <th>Không gian</th>
+            <th>Đánh giá</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Binary Search</td>
+            <td>O(log n)</td>
+            <td>O(1)</td>
+            <td><span class="badge good">Xuất sắc</span></td>
+          </tr>
+          <tr>
+            <td>Merge Sort</td>
+            <td>O(n log n)</td>
+            <td>O(n)</td>
+            <td><span class="badge good">Tốt</span></td>
+          </tr>
+          <tr>
+            <td>Quick Sort</td>
+            <td>O(n log n) tb</td>
+            <td>O(log n)</td>
+            <td><span class="badge good">Tốt</span></td>
+          </tr>
+          <tr>
+            <td>Strassen</td>
+            <td>O(n^2.807)</td>
+            <td>O(n²)</td>
+            <td><span class="badge mid">Khá</span></td>
+          </tr>
+          <tr>
+            <td>Sắp xếp chèn</td>
+            <td>O(n²)</td>
+            <td>O(1)</td>
+            <td><span class="badge slow">Chậm</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- KHI NÀO DÙNG -->
+  <section class="reveal">
+    <div class="section-num">06 — Lưu Ý</div>
+    <h2>Khi nào nên dùng?</h2>
+
+    <h3>✅ Nên dùng khi:</h3>
+    <p>
+      Bài toán có thể <strong>chia thành các bài toán con độc lập</strong>, cùng cấu trúc với bài toán gốc.
+      Kích thước bài toán giảm đáng kể sau mỗi bước chia. Có thể ghép kết quả các bài con lại hiệu quả.
+    </p>
+
+    <h3>❌ Cần cẩn thận khi:</h3>
+    <p>
+      Chi phí chia và hợp quá lớn so với lợi ích đệ quy (overhead). Bài toán con <strong>không độc lập</strong>
+      (chồng lấp nhau) — lúc này <em>Quy hoạch động</em> phù hợp hơn. Stack đệ quy có thể gây
+      <em>stack overflow</em> với đầu vào rất lớn.
+    </p>
+
+    <div class="pullquote">
+      <p>Chia để trị tạo ra các bài toán con <em>độc lập</em>. Nếu các bài toán con chồng lấp, hãy dùng Quy hoạch động (Dynamic Programming).</p>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <p>Bài giảng: Chia Để Trị — Divide &amp; Conquer &nbsp;·&nbsp; Thuật Toán &amp; CTDL</p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12 });
+
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
